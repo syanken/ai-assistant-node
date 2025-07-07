@@ -1,27 +1,30 @@
 <!DOCTYPE html>
 <html lang="zh-cn">
+
 <head>
     <meta charset="UTF-8">
     <title>connect</title>
-        <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js" type="text/javascript"></script>
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js" type="text/javascript"></script>
 
 </head>
 <style>
-    body {
+    body {}
 
-    }
     h1 {
         font-size: 1.2rem;
     }
+
     .connection-code-container {
         display: flex;
         height: 30px;
         align-items: center;
     }
-    #displayed-connection-code{
+
+    #displayed-connection-code {
         width: 100%;
         text-align: center;
     }
+
     .connection-code-label {
         font-size: 14px;
         white-space: nowrap;
@@ -35,19 +38,21 @@
         padding: 8px 6px;
         font-size: 12px;
     }
+
     #generateConnectionCodeBtn,
     #connect {
         padding: 8px 12px;
         font-size: 12px;
     }
 </style>
+
 <body>
-<h1>connect</h1>
-<!--    <p>-->
-<!--        <a href="Home.html">home</a>-->
-<!--        <a href="about.html">about</a>-->
-<!--        <a href="connect.html">connect</a>-->
-<!--    </p>-->
+    <h1>connect</h1>
+    <!--    <p>-->
+    <!--        <a href="Home.html">home</a>-->
+    <!--        <a href="about.html">about</a>-->
+    <!--        <a href="connect.html">connect</a>-->
+    <!--    </p>-->
     <div class="connection-code-container">
         <div class="connection-code-label">connection code:</div>
         <label id="displayed-connection-code"></label>
@@ -57,7 +62,7 @@
         <button id="connect">connect</button>
     </div>
 
-<!--<button id="generateConnectionCodeBtn">generate</button>-->
+    <!--<button id="generateConnectionCodeBtn">generate</button>-->
 </body>
 <script>
     function generateConnectionCode() {
@@ -78,7 +83,7 @@
     //     ConnectionCodeInput.value = connectionCode;
     // });
 
-    connectBtn.addEventListener('click', function() {
+    connectBtn.addEventListener('click', function () {
         const connectionCode = ConnectionCodeInput.value;
         console.log(connectionCode);
     });
@@ -94,13 +99,51 @@
                 await context.sync();
 
                 for (let i = 0; i < slides.items.length; i++) {
-                    const slide = slides.items[i];
-                    const shapes = slide.shapes;
-                    // 加载形状的 items 属性
-                    shapes.load("items");
-                    await context.sync();
-                    await getSelectedTextFromPPT(context,shapes);
+                    const slide = slides.items[i];//幻灯片
+                    const shapes = slide.shapes;//形状集合
+                    shapes.load("items");// 加载形状集合的 items 属性                     
+                    await context.sync();//同步加载形状集合的 items 属性
+                    for (let j = 0; j < shapes.items.length; j++) {
+                        const shape = shapes.items[j];
+                        if (shape.type == PowerPoint.ShapeType.textBox
+                            || shape.type == PowerPoint.ShapeType.placeholder
+                            || shape.type == PowerPoint.ShapeType.geometricShape
+                            || shape.type == PowerPoint.ShapeType.callout
+                            || shape.type == PowerPoint.ShapeType.smartArt
+                            || shape.type == PowerPoint.ShapeType.freeform) {
+                            continue;
+                            console.log(`第${i}个幻灯片的第${j}个形状的类型为：${shape.type}`)
+                            shape.load("type,textFrame/textRange/text");
+                            await context.sync();
+                            console.log(shape.textFrame.textRange.text);
+                        } else if (shape.type == PowerPoint.ShapeType.group) {
+                            console.log(`第${i}个幻灯片的第${j}个形状的类型为：${shape.id}`);
+                            shape.group.shapes.load("items");
+                            await context.sync();
+                            console.log(shape.group.shapes)
+                            for(let k=0;k<shape.group.shapes.items.length;k++){
+                                const groupShape = shape.group.shapes.items[k];
+                                console.log(groupShape.type)
+                            }
+                            // processShape(shape.group.shapes)
+                        } else if (shape.type == PowerPoint.ShapeType.table) {
+                            continue;
+                            console.log(`第${i}个幻灯片的第${j}个形状的类型为：${shape.type}`)
+                        } else {
+                            continue;
+                        }
 
+                    }
+
+                    // shapes.items[0].fill.load("type");
+                    // await context.sync();
+                    // console.log(shapes.items[0].fill.type);
+                    // try {
+                    //     await getSelectedTextFromPPT(i,context, shapes);
+                    // } catch (error) {
+                    //     console.error(`处理第 ${i} 个幻灯片的形状时出错:${shapes.type}`, error);
+                    //     continue;
+                    // }
                 }
             }).catch((error) => {
                 console.error('PowerPoint 操作出错:', error);
@@ -109,40 +152,101 @@
             console.warn('当前环境不支持 PowerPoint API');
         }
     });
-    async function getSelectedTextFromPPT(context,shapes) {
+    async function getSelectedTextFromPPT(index, context, shapes) {
         for (let j = 0; j < shapes.items.length; j++) {
-                        const shape = shapes.items[j];
-                        // 提前判断是否为图片形状，若是则跳过后续加载和处理
-                        if (shape.type === "Picture" || shape.type === "Image") {
-                            continue;
-                        }
-                        if (shape.type === "Group") {
-                            getSelectedTextFromPPT(context,shape.shapes)
-                        }
-                        // 加载当前形状的类型和文本属性
-                        shape.load("type,textFrame/textRange/text");
-                        try {
-                            await context.sync();
-                        } catch (error) {
-                            console.error(`处理幻灯片的第 ${j} 个形状时出错:${shape.type}`, error);
-                            continue;
-                        }
+            const shape = shapes.items[j];
+            // 提前判断是否为图片形状，若是则跳过后续加载和处理
+            if (shape.type === "Picture" || shape.type === "Image") {
+                continue;
+            }
+            if (shape.type === "Group") {
+                // shape.load("shapes/items/type,shapes/items/id");
+                // await context.sync();
+                // await console.log('inGroup');
+                // const GroupId = shape.id;
+                // const shapeGroupToUngroup = shapes.getItem(GroupId);
+                // // shapeGroupToUngroup.group.ungroup();
+                // // const groupshapes = shape.shapes;
+                // console.log(shapeGroupToUngroup);
+                // try {
 
-                        // 输出形状类型
-                        //console.log(i+shape.type);
+                //     shapeGroupToUngroup.load("items");
+                //     await context.sync();
+                //     await getSelectedTextFromPPT(context, shapeGroupToUngroup);
+                // } catch (error) {
+                //     console.error(`处理第 ${j} 个形状时出错:${shapeGroupToUngroup}`, error);
+                //     continue;
+                // }
+                // await console.log('outGroup');
+                // console.log(index+'Group')
+                continue;
+            }
 
-                        if (shape.type === "Image") {
-                            continue;
-                        }
-                        if (shape.type === "TextBox") {
-                            // 输出形状内文本
-                            console.log(shape.type + shape.textFrame.textRange.text);
-                        }
-                        if (shape.type === "GeometricShape" && shape.textFrame) {
-                            // 直接输出文本
-                            console.log(shape.type + shape.textFrame.textRange.text);
-                        }
-                    }
+
+            // // 输出形状类型
+            console.log(shape.type);
+
+            if (shape.type === "Image") {
+                continue;
+            }
+            // 加载当前形状的类型和文本属性
+
+            // if (shape.type === "TextBox") {
+            //     // 输出形状内文本
+            //     shape.load("type,textFrame/textRange/text");
+            // await context.sync();
+            //     console.log(shape.type + shape.textFrame.textRange.text);
+            // }
+            // if (shape.type === "GeometricShape" && shape.textFrame) {
+            //     // 直接输出文本
+            //     shape.load("type,textFrame/textRange/text");
+            // await context.sync();
+            //     console.log(shape.type + shape.textFrame.textRange.text);
+            // }
+        }
+    }
+    async function processShape(shape) {
+        if (shape.type === PowerPoint.ShapeType.group) {
+            shape.load("groupItems/items");
+            await context.sync();
+            for (const childShape of shape.groupItems.items) {
+                await processShape(childShape); // 递归遍历嵌套组合
+            }
+        } else {
+            // 检查单个形状的文本
+            shape.load("text");
+            await context.sync();
+            if (shape.text) console.log(shape.text);
+        }
+    }
+    async function inspectShapes(context, shapes) {
+        // 加载当前形状集合的基本信息
+        shapes.load("items/type, items/id");
+        await context.sync();
+
+        for (let shape of shapes.items) {
+            if (!shape) continue;
+
+            console.log(`发现形状类型: ${shape.type}`);
+
+            // 如果是组合形状，则进入其 groupItems 检查子项
+            if (shape.type === "Group") {
+                console.log("这是一个组合形状，开始遍历子项...");
+
+                // 加载组合中的子项
+                shape.groupItems.load("items/type, items/id");
+                await context.sync();
+
+                // 递归调用自己，继续检查组合内的形状
+                await inspectShapes(context, shape.groupItems);
+            }
+
+            // 检查该形状是否可添加文字
+            const text = shape.textFrame?.textRange?.text;
+            if (text) {
+                console.log(` -> 包含文字内容: "${text}"`);
+            }
+        }
     }
     // Office.onReady((info) => {
     //     if (info.host === Office.HostType.PowerPoint) {
@@ -166,4 +270,5 @@
     //     });
     // }
 </script>
+
 </html>
