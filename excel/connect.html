@@ -81,31 +81,13 @@
     //     ConnectionCodeInput.value = connectionCode;
     // });
 
-    connectBtn.addEventListener('click', function () {
-        const connectionCode = ConnectionCodeInput.value;
-        console.log(connectionCode);
-    });
-
-    var ppt_data={};
     Office.onReady((info) => {
         if (info.host === Office.HostType.PowerPoint) {
             PowerPoint.run(async (context) => {
-
-                const presentation = context.presentation;
-                const slides = presentation.slides;
-                // 加载幻灯片的 items 属性
-                slides.load("items");
-                await context.sync();
-
-                for (let i = 0; i < slides.items.length; i++) {
-                    const slide = slides.items[i];//幻灯片
-                    const shapes = slide.shapes;//形状集合
-                    shapes.load("items");// 加载形状集合的 items 属性                     
-                    await context.sync();//同步加载形状集合的 items 属性
-                    let slide_data=await processShapes(i, context, shapes);
-                    ppt_data[i]=slide_data;
-                }
-                console.log(ppt_data);
+                let ppt_data = await getPPTtext(context);
+                connectBtn.addEventListener('click', function () {
+                    console.log(ppt_data);
+                });
             }).catch((error) => {
                 console.error('PowerPoint 操作出错:', error);
             });
@@ -114,11 +96,29 @@
         }
     });
 
+    async function getPPTtext(context) {
+        let ppt_data = {};
+        const presentation = context.presentation;
+        const slides = presentation.slides;
+        // 加载幻灯片的 items 属性
+        slides.load("items");
+        await context.sync();
+
+        for (let i = 0; i < slides.items.length; i++) {
+            const slide = slides.items[i];//幻灯片
+            const shapes = slide.shapes;//形状集合
+            shapes.load("items");// 加载形状集合的 items 属性                     
+            await context.sync();//同步加载形状集合的 items 属性
+            let slide_data = await processShapes(i, context, shapes);
+            ppt_data[i] = slide_data;
+        }
+        return ppt_data;
+    }
     async function processShapes(index, context, shapes) {
-        let node_data=[];
+        let node_data = [];
         for (let j = 0; j < shapes.items.length; j++) {
             const shape = shapes.items[j];
-            let list_data={};
+            let list_data = {};
             // console.log(shape.type,shape.id);
             if (shape.type == PowerPoint.ShapeType.textBox
                 || shape.type == PowerPoint.ShapeType.geometricShape
@@ -129,9 +129,9 @@
                 // console.log(`第${i}个幻灯片的第${j}个形状的类型为：${shape.type}`)
                 shape.load("type,textFrame/textRange/text");
                 await context.sync();
-                if(shape.textFrame.textRange.text=='')continue;
-                list_data['type']='text';
-                list_data['data']=shape.textFrame.textRange.text;
+                if (shape.textFrame.textRange.text == '') continue;
+                list_data['type'] = 'text';
+                list_data['data'] = shape.textFrame.textRange.text;
                 // console.log(shape.id, shape.type, shape.textFrame.textRange.text);
             } else if (shape.type == PowerPoint.ShapeType.group) {
                 // continue;
@@ -139,18 +139,18 @@
                 // console.log(`第${i}个幻灯片的第${j}个形状的类型为：${shape.id}`);
                 shape.group.shapes.load("items");
                 await context.sync();
-                let group_data=await processShapes(index, context, shape.group.shapes);
-                if(group_data.length==0)continue;
-                list_data['type']="group";
-                list_data['data']=group_data;
+                let group_data = await processShapes(index, context, shape.group.shapes);
+                if (group_data.length == 0) continue;
+                list_data['type'] = "group";
+                list_data['data'] = group_data;
                 // console.log("outgroup");
             } else if (shape.type == PowerPoint.ShapeType.table) {
                 continue;
                 const table = shape.getTable();
                 table.load("items");
                 await context.sync();
-                list_data['type']='table';
-                list_data['data']=table.values;
+                list_data['type'] = 'table';
+                list_data['data'] = table.values;
                 // console.log(index, shape.type, table.values);
             } else if (shape.type == PowerPoint.ShapeType.placeholder) {
                 continue;
@@ -162,7 +162,7 @@
                 //     console.log(index,ph.type,ph.containedType,shape.textFrame.textRange.text);
                 // }catch(e){}
             }
-            if(Object.keys(list_data).length === 0)continue;
+            if (Object.keys(list_data).length === 0) continue;
             node_data.push(list_data);
         }
         return node_data;
