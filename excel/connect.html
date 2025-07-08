@@ -97,43 +97,44 @@
                 // 加载幻灯片的 items 属性
                 slides.load("items");
                 await context.sync();
-
+                
                 for (let i = 0; i < slides.items.length; i++) {
                     const slide = slides.items[i];//幻灯片
                     const shapes = slide.shapes;//形状集合
                     shapes.load("items");// 加载形状集合的 items 属性                     
                     await context.sync();//同步加载形状集合的 items 属性
-                    for (let j = 0; j < shapes.items.length; j++) {
-                        const shape = shapes.items[j];
-                        if (shape.type == PowerPoint.ShapeType.textBox
-                            || shape.type == PowerPoint.ShapeType.placeholder
-                            || shape.type == PowerPoint.ShapeType.geometricShape
-                            || shape.type == PowerPoint.ShapeType.callout
-                            || shape.type == PowerPoint.ShapeType.smartArt
-                            || shape.type == PowerPoint.ShapeType.freeform) {
-                            continue;
-                            console.log(`第${i}个幻灯片的第${j}个形状的类型为：${shape.type}`)
-                            shape.load("type,textFrame/textRange/text");
-                            await context.sync();
-                            console.log(shape.textFrame.textRange.text);
-                        } else if (shape.type == PowerPoint.ShapeType.group) {
-                            console.log(`第${i}个幻灯片的第${j}个形状的类型为：${shape.id}`);
-                            shape.group.shapes.load("items");
-                            await context.sync();
-                            console.log(shape.group.shapes)
-                            for(let k=0;k<shape.group.shapes.items.length;k++){
-                                const groupShape = shape.group.shapes.items[k];
-                                console.log(groupShape.type)
-                            }
-                            // processShape(shape.group.shapes)
-                        } else if (shape.type == PowerPoint.ShapeType.table) {
-                            continue;
-                            console.log(`第${i}个幻灯片的第${j}个形状的类型为：${shape.type}`)
-                        } else {
-                            continue;
-                        }
+                    await processShapes(context,shapes);
+                    // for (let j = 0; j < shapes.items.length; j++) {
+                    //     const shape = shapes.items[j];
+                    //     if (shape.type == PowerPoint.ShapeType.textBox
+                    //         || shape.type == PowerPoint.ShapeType.placeholder
+                    //         || shape.type == PowerPoint.ShapeType.geometricShape
+                    //         || shape.type == PowerPoint.ShapeType.callout
+                    //         || shape.type == PowerPoint.ShapeType.smartArt
+                    //         || shape.type == PowerPoint.ShapeType.freeform) {
+                    //         continue;
+                    //         console.log(`第${i}个幻灯片的第${j}个形状的类型为：${shape.type}`)
+                    //         shape.load("type,textFrame/textRange/text");
+                    //         await context.sync();
+                    //         console.log(shape.textFrame.textRange.text);
+                    //     } else if (shape.type == PowerPoint.ShapeType.group) {
+                    //         console.log(`第${i}个幻灯片的第${j}个形状的类型为：${shape.id}`);
+                    //         shape.group.shapes.load("items");
+                    //         await context.sync();
+                    //         console.log(shape.group.shapes)
+                    //         for (let k = 0; k < shape.group.shapes.items.length; k++) {
+                    //             const groupShape = shape.group.shapes.items[k];
+                    //             console.log(groupShape.type)
+                    //         }
+                    //         // processShape(shape.group.shapes)
+                    //     } else if (shape.type == PowerPoint.ShapeType.table) {
+                    //         continue;
+                    //         console.log(`第${i}个幻灯片的第${j}个形状的类型为：${shape.type}`)
+                    //     } else {
+                    //         continue;
+                    //     }
 
-                    }
+                    // }
 
                     // shapes.items[0].fill.load("type");
                     // await context.sync();
@@ -205,18 +206,44 @@
             // }
         }
     }
-    async function processShape(shape) {
-        if (shape.type === PowerPoint.ShapeType.group) {
-            shape.load("groupItems/items");
-            await context.sync();
-            for (const childShape of shape.groupItems.items) {
-                await processShape(childShape); // 递归遍历嵌套组合
+    async function processShapes(context,shapes) {
+        for (let j = 0; j < shapes.items.length; j++) {
+            const shape = shapes.items[j];
+            // console.log(shape.type,shape.id);
+            if (shape.type == PowerPoint.ShapeType.textBox
+                || shape.type == PowerPoint.ShapeType.placeholder
+                || shape.type == PowerPoint.ShapeType.geometricShape
+                || shape.type == PowerPoint.ShapeType.callout
+                || shape.type == PowerPoint.ShapeType.smartArt
+                || shape.type == PowerPoint.ShapeType.freeform) {
+                // continue;
+                // console.log(`第${i}个幻灯片的第${j}个形状的类型为：${shape.type}`)
+                shape.load("type,textFrame/textRange/text");
+                await context.sync();
+                console.log(shape.id,shape.type,shape.textFrame.textRange.text);
+            } else if (shape.type == PowerPoint.ShapeType.group) {
+                console.log("ingroup");
+                // console.log(`第${i}个幻灯片的第${j}个形状的类型为：${shape.id}`);
+                shape.group.shapes.load("items");
+                await context.sync();
+                // console.log(shape.group.shapes)
+
+                await processShapes(context,shape.group.shapes);
+                // console.log(shape.id)
+
+                // for (let k = 0; k < shape.group.shapes.items.length; k++) {
+                //     const groupShape = shape.group.shapes.items[k];
+                //     console.log(groupShape.type)
+                // }
+                // processShape(shape.group.shapes)
+                console.log("outgroup");
+            } else if (shape.type == PowerPoint.ShapeType.table) {
+                continue;
+                console.log(`第${i}个幻灯片的第${j}个形状的类型为：${shape.type}`)
+            } else {
+                continue;
             }
-        } else {
-            // 检查单个形状的文本
-            shape.load("text");
-            await context.sync();
-            if (shape.text) console.log(shape.text);
+
         }
     }
     async function inspectShapes(context, shapes) {
