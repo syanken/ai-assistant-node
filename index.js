@@ -260,14 +260,18 @@ app.post('/testapi/upload', upload.single('file'), async (req, res) => {
 						}
 
 						// 将提取的值添加到结果字符串中
+						// if (szValue || typefaceValue || tValue) {
+						// 	currentOoxml_str += `<w:r>
+						//     <w:rPr>
+						//     <w:rFonts w:cs="${typefaceValue}" w:hAnsi="${typefaceValue}" w:eastAsia="${typefaceValue}" w:ascii="${typefaceValue}"/>
+						//     <w:sz w:val="${szValue}"/>
+						//     </w:rPr>
+						//     <w:t>${escapeHtml(tValue)}</w:t>
+						//     </w:r>`;
+						// }
 						if (szValue || typefaceValue || tValue) {
-							currentOoxml_str += `<w:r>
-                            <w:rPr>
-                            <w:rFonts w:cs="${typefaceValue}" w:hAnsi="${typefaceValue}" w:eastAsia="${typefaceValue}" w:ascii="${typefaceValue}"/>
-                            <w:sz w:val="${szValue}"/>
-                            </w:rPr>
-                            <w:t>${escapeHtml(tValue)}</w:t>
-                            </w:r>`;
+							currentOoxml_str += `<w:r><w:t>${escapeHtml(tValue)}</w:t>
+							    </w:r>`;
 						}
 					}
 					if (currentOoxml_str) {
@@ -322,7 +326,35 @@ app.get('/connect', (req, res) => {
 	res.sendFile(path.join(__dirname, 'excel', 'connect.html'));
 
 });
+app.use(express.json());
+var data_list = {};
+app.post('/ppt', (req, res) => {
+	const receivedString = req.body;
+	if (receivedString.code) {
+		data_list[receivedString.code] = receivedString.data;
+	}
+	console.log(data_list);
+	res.status(200).json({
+		status: 'success',
+	});
+});
 
+app.get('/word', (req, res) => {
+	const code = req.query.code;
+	if (data_list[code]) {
+		res.status(200).json({
+			status: 'success',
+			data: data_list[code]
+		});
+		delete data_list[code];
+		console.log(data_list);
+	} else {
+		res.status(404).json({
+			status: 'failed',
+			data: 'not found'
+		});
+	}
+});
 // 设置静态资源目录
 app.use(express.static(path.join(__dirname, 'excel')));
 app.use(express.static(path.join(__dirname, 'ie-pages')));
@@ -332,6 +364,7 @@ app.use((req, res, next) => {
 	// 或者您可以渲染一个自定义的404页面
 	// res.status(404).render('404');
 });
+
 
 app.listen(port, () => {
 	console.log(`服务器运行在 http://localhost:${port}`);

@@ -8,91 +8,172 @@
 
 </head>
 <style>
-    h1 {
-        font-size: 1.2rem;
-    }
-
-    .connection-code-container {
+    /* body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f4f4f9;
+        min-height: 100vh;
         display: flex;
-        height: 30px;
+        flex-direction: column;
         align-items: center;
+        justify-content: center;
+        margin: 0;
+        padding: 20px;
+    } */
+    body {
+        margin: 0;
     }
 
-    #displayed-connection-code {
-        width: 100%;
+    .header {
+        padding: 5px;
+        background-color: #a10000;
         text-align: center;
-    }
-
-    .connection-code-label {
-        font-size: 14px;
+        font-size: 20px;
+        color: #ffffff;
         white-space: nowrap;
     }
 
-
-
-    #ConnectionCodeInput {
-        width: 80px;
-        box-sizing: border-box;
-        padding: 8px 6px;
-        font-size: 12px;
+    .container {
+        padding: 25px;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        background-color: #ffffff;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
     }
 
-    #generateConnectionCodeBtn,
-    #connect {
-        padding: 8px 12px;
-        font-size: 12px;
+    button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        background-color: #0078d4;
+        color: white;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+
+    button:hover {
+        background-color: #005a9e;
+    }
+
+    input {
+        padding: 10px;
+        border: 1px solid #d2d2d2;
+        border-radius: 6px;
+        font-size: 16px;
+        transition: border-color 0.2s ease;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: #0078d4;
+        box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.2);
+    }
+
+    #connectionCodeDiv {
+        font-size: 18px;
+        font-weight: 500;
+        color: #0078d4;
+        padding: 10px;
+        border: 1px dashed #0078d4;
+        border-radius: 6px;
+        text-align: center;
+    }
+
+    #insertInfo,
+    #connectionCodeDivInfo {
+        font-size: 14px;
+        color: #666666;
+        text-align: center;
+        cursor: pointer;
+        transition: color 0.2s ease;
+    }
+
+    #insertInfo:hover,
+    #connectionCodeDivInfo:hover {
+        color: #0078d4;
     }
 </style>
 
 <body>
-    <h1>connect</h1>
-    <!--    <p>-->
-    <!--        <a href="Home.html">home</a>-->
-    <!--        <a href="about.html">about</a>-->
-    <!--        <a href="connect.html">connect</a>-->
-    <!--    </p>-->
-    <div class="connection-code-container">
-        <div class="connection-code-label">connection code:</div>
-        <label id="displayed-connection-code"></label>
+    <div class="header">Content Extraction Tool</div>
+    <div class="container">
+        <div>Extraction</div>
+        <button id="Extractbtn">click to Extraction</button>
+        <div>ConnectionCode:</div>
+        <div id="connectionCodeDiv"></div>
+        <div id="connectionCodeDivInfo"></div>
     </div>
-    <div class="connection-code-container">connect to
-        <input id="ConnectionCodeInput">
-        <button id="connect">connect</button>
+    <div class="container">
+        <div>Insert</div>
+        <div>EnterConnectionCode:</div>
+        <input id="connectionCodeInput"></input>
+        <button id="insertbtn">click to Insert</button>
+        <div id="insertInfo"></div>
     </div>
-
-    <!--<button id="generateConnectionCodeBtn">generate</button>-->
 </body>
 <script>
     function generateConnectionCode() {
         // 生成8位随机字符串
         return Math.random().toString(36).substr(2, 8);
     }
-
-    const displayedConnectionCode = document.getElementById('displayed-connection-code');
-    const connectionCode = generateConnectionCode();
-    displayedConnectionCode.textContent = `${connectionCode}`;
-
-    // const generateConnectionCodeBtn = document.getElementById('generateConnectionCodeBtn');
-    const ConnectionCodeInput = document.getElementById('ConnectionCodeInput');
-    const connectBtn = document.getElementById('connect');
-
-    // generateConnectionCodeBtn.addEventListener('click', function() {
-    //     const connectionCode = generateConnectionCode();
-    //     ConnectionCodeInput.value = connectionCode;
-    // });
-
+    const Extractbtn = document.getElementById('Extractbtn');
+    const insertbtn = document.getElementById('insertbtn');
     Office.onReady((info) => {
         if (info.host === Office.HostType.PowerPoint) {
             PowerPoint.run(async (context) => {
-                let ppt_data = await getPPTtext(context);
-                connectBtn.addEventListener('click', function () {
+                Extractbtn.addEventListener('click', async function () {
+                    let ppt_data = await getPPTtext(context);
+                    extractcode = generateConnectionCode();
+                    connectionCodeDiv.innerHTML = extractcode;
+                    connectionCodeDivInfo.innerHTML = 'Extract successfully, click to copy code.';
                     console.log(ppt_data);
+                    const response = await fetch('/ppt', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ data: ppt_data, code: extractcode })
+                    });
+                    if (response.ok) {
+                        console.log('数据发送成功');
+                    } else {
+                        console.error('数据发送失败', response.statusText);
+                    }
+
                 });
             }).catch((error) => {
                 console.error('PowerPoint 操作出错:', error);
             });
-        } else {
-            console.warn('当前环境不支持 PowerPoint API');
+        } else if (info.host === Office.HostType.Word) {
+            console.warn('当前环境word');
+            Word.run(async (context) => {
+                insertbtn.addEventListener('click', async function () {
+                    const insertcode = document.getElementById('connectionCodeInput').value;
+                    if (insertcode == '') {
+                        document.getElementById('insertInfo').innerHTML = 'Please enter connection code.';
+                        return;
+                    } else {
+                        document.getElementById('insertInfo').innerHTML = '';
+                    }
+                    console.log(insertcode);
+                    // 将连接码作为查询参数添加到 URL
+                    const url = `/word?code=${encodeURIComponent(insertcode)}`;
+                    const response = await fetch(url, {
+                        method: 'GET',
+                    });
+                    const data = await response.json();
+                    if (data.status == 'success') {
+                        document.getElementById('insertInfo').innerHTML = 'Insert successfully.';
+                    } else {
+                        document.getElementById('insertInfo').innerHTML = 'Insert failed.';
+                    }
+                    console.log(data.data);
+                });
+            });
         }
     });
 
