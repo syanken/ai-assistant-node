@@ -326,7 +326,7 @@ app.get('/connect', (req, res) => {
 	res.sendFile(path.join(__dirname, 'excel', 'connect.html'));
 
 });
-app.use(express.json());
+app.use(express.json({limit:'10kb'}));
 var data_list = {};
 app.post('/ppt', (req, res) => {
 	const receivedString = req.body;
@@ -346,7 +346,7 @@ app.get('/word', (req, res) => {
 			status: 'success',
 			data: data_list[code]
 		});
-		delete data_list[code];
+		// delete data_list[code];
 		console.log(data_list);
 	} else {
 		res.status(404).json({

@@ -171,7 +171,9 @@
                     } else {
                         document.getElementById('insertInfo').innerHTML = 'Insert failed.';
                     }
-                    console.log(data.data);
+
+                    await inserttoWord(data.data, context);
+                    // console.log(data.data);
                 });
             });
         }
@@ -247,6 +249,25 @@
             node_data.push(list_data);
         }
         return node_data;
+    }
+
+    async function inserttoWord(data, context) {
+        var body = context.document.body;
+
+        // return context.sync();
+        for (let slide in data) {
+            insertShape(data[slide], body);
+        }
+        return context.sync();
+    }
+    function insertShape(shapes, body) {
+        for (let i = 0; i < shapes.length; i++) {
+            if (shapes[i]['type'] == 'text') {
+                body.insertText(shapes[i]['data'], Word.InsertLocation.end);
+            } else if (shapes[i]['type'] == 'group') {
+                insertShape(shapes[i]['data'], body);
+            }
+        }
     }
 </script>
 
