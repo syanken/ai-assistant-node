@@ -178,7 +178,18 @@
             });
         }
     });
-
+    const styles = [
+        "bold",
+        "color",
+        "doubleStrikethrough",
+        "italic",
+        "name",
+        "size",
+        "strikethrough",
+        "subscript",
+        "superscript",
+        "underline"
+    ];
     async function getPPTtext(context) {
         let ppt_data = {};
         const presentation = context.presentation;
@@ -202,7 +213,6 @@
         for (let j = 0; j < shapes.items.length; j++) {
             const shape = shapes.items[j];
             let list_data = {};
-            // console.log(shape.type,shape.id);
             if (shape.type == PowerPoint.ShapeType.textBox
                 || shape.type == PowerPoint.ShapeType.geometricShape
                 || shape.type == PowerPoint.ShapeType.callout
@@ -210,12 +220,36 @@
                 || shape.type == PowerPoint.ShapeType.freeform) {
                 // continue;
                 // console.log(`第${i}个幻灯片的第${j}个形状的类型为：${shape.type}`)
-                shape.load("type,textFrame/textRange/text");
+                const textrange = shape.textFrame.textRange;
+                // shape.load("type,textFrame/textRange/text,height");
+                textrange.load("text");
                 await context.sync();
-                if (shape.textFrame.textRange.text == '') continue;
+                textrange.load("font/bold,font/color,font/doubleStrikethrough,font/italic,font/name,font/size,font/strikethrough,font/subscript,font/superscript,font/underline");
+                await context.sync();
+                // console.log(keys.map(key => textrange.font[key]));
+                if (textrange.text == '') continue;
                 list_data['type'] = 'text';
-                list_data['data'] = shape.textFrame.textRange.text;
-                // console.log(shape.id, shape.type, shape.textFrame.textRange.text);
+                list_data['data'] = textrange.text;
+                list_data['styles'] = styles.map(style => {
+                    const value = textrange.font[style];
+                    if (value === null || value === undefined) {
+                        if (style === "color") {
+                            return "#000000";
+                        }
+                        if (style === "name") {
+                            return "黑体";
+                        }
+                        if (style === "size") {
+                            return 12;
+                        }
+                        if (style === "underline") {
+                            return "None";
+                        }
+                        return false;
+                    }
+                    return value;
+                });
+                // console.log(shape.id, shape.type, shape.textFrame.textRange.text,shape.textFrame.toJSON());
             } else if (shape.type == PowerPoint.ShapeType.group) {
                 // continue;
                 // console.log("ingroup");
@@ -228,7 +262,7 @@
                 list_data['data'] = group_data;
                 // console.log("outgroup");
             } else if (shape.type == PowerPoint.ShapeType.table) {
-                continue;
+                // continue;
                 const table = shape.getTable();
                 table.load("items");
                 await context.sync();
@@ -256,16 +290,21 @@
 
         // return context.sync();
         for (let slide in data) {
-            insertShape(data[slide], body);
+            await insertShape(data[slide], body);
         }
         return context.sync();
     }
     function insertShape(shapes, body) {
         for (let i = 0; i < shapes.length; i++) {
             if (shapes[i]['type'] == 'text') {
-                body.insertText(shapes[i]['data'], Word.InsertLocation.end);
+                const textrange = body.insertText(shapes[i]['data'], Word.InsertLocation.end);
+                styles.map(style => textrange.font[style] = shapes[i]['styles'][styles.indexOf(style)]);
+
+                console.log(shapes[i]['data']);
             } else if (shapes[i]['type'] == 'group') {
                 insertShape(shapes[i]['data'], body);
+            } else if (shapes[i]['type'] == 'table') {
+                body.insertTable(shapes[i]['data'].length, shapes[i]['data'][0].length, "End", shapes[i]['data']);
             }
         }
     }

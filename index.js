@@ -326,7 +326,7 @@ app.get('/connect', (req, res) => {
 	res.sendFile(path.join(__dirname, 'excel', 'connect.html'));
 
 });
-app.use(express.json({limit:'10kb'}));
+app.use(express.json({limit:'1mb'}));
 var data_list = {};
 app.post('/ppt', (req, res) => {
 	const receivedString = req.body;
