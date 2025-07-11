@@ -112,7 +112,12 @@
         <div>EnterConnectionCode:</div>
         <input id="connectionCodeInput"></input>
         <button id="insertbtn">click to Insert</button>
+        <div id="outlineCheckboxContainer">
+            <input type="checkbox" id="outlineCheckbox"></input>
+            <label for="outlineCheckbox">订阅新闻</label>
+        </div>
         <div id="insertInfo"></div>
+
     </div>
 </body>
 <script>
@@ -122,6 +127,7 @@
     }
     const Extractbtn = document.getElementById('Extractbtn');
     const insertbtn = document.getElementById('insertbtn');
+    const outlineCheckbox = document.getElementById('outlineCheckbox');
     Office.onReady((info) => {
         if (info.host === Office.HostType.PowerPoint) {
             PowerPoint.run(async (context) => {
@@ -268,7 +274,14 @@
                 await context.sync();
                 list_data['type'] = 'table';
                 list_data['data'] = table.values;
-                // console.log(index, shape.type, table.values);
+                const mergedAreas = table.getMergedAreas();
+                mergedAreas.load();
+                await context.sync();
+                // const c=mergedAreas.getCount();
+                // await context.sync();
+                // console.log(c.value);
+
+                list_data['merge'] = mergedAreas.items.map(item => [item.rowIndex, item.columnIndex, item.rowCount, item.columnCount]);
             } else if (shape.type == PowerPoint.ShapeType.placeholder) {
                 continue;
                 // const ph=shape.placeholderFormat;
@@ -291,6 +304,10 @@
         // return context.sync();
         for (let slide in data) {
             await insertShape(data[slide], body);
+            body.insertBreak(Word.BreakType.page, Word.InsertLocation.end);
+            if (outlineCheckbox.checked) {
+                makeoutline(body);
+            }
         }
         return context.sync();
     }
@@ -304,9 +321,17 @@
             } else if (shapes[i]['type'] == 'group') {
                 insertShape(shapes[i]['data'], body);
             } else if (shapes[i]['type'] == 'table') {
-                body.insertTable(shapes[i]['data'].length, shapes[i]['data'][0].length, "End", shapes[i]['data']);
+                const table = body.insertTable(shapes[i]['data'].length, shapes[i]['data'][0].length, "End", shapes[i]['data']);
+                const mergedAreas = shapes[i]['merge'].reverse();;
+                mergedAreas.map(item => {
+                    // console.log(item[0], item[1], item[2] + item[0] - 1, item[3] + item[1] - 1);
+                    table.mergeCells(item[0], item[1], item[2] + item[0] - 1, item[3] + item[1] - 1);
+                });
             }
         }
+    }
+    function makeoutline(body) {
+        return;
     }
 </script>
 
