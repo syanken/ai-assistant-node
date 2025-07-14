@@ -6,7 +6,7 @@ var api_key = ''
 
 var applyBtn = document.getElementById('apply-button');
 if (applyBtn) {
-    applyBtn.addEventListener('click', function() {
+    applyBtn.addEventListener('click', function () {
         llm_model = document.getElementById('llm-model-list').value;
         var modal = document.getElementById('myModal');
         if (modal) modal.style.display = 'block';
@@ -14,15 +14,15 @@ if (applyBtn) {
 }
 var closeBtn = document.getElementById('closeModal');
 if (closeBtn) {
-    closeBtn.addEventListener('click', function() {
+    closeBtn.addEventListener('click', function () {
         var modal = document.getElementById('myModal');
         if (modal) modal.style.display = 'none';
     });
 }
 var pageButtons = document.querySelectorAll('.page-btn');
 for (var i = 0; i < pageButtons.length; i++) {
-    (function(button) { // 使用立即执行函数表达式(IIFE)来捕获循环中的当前按钮
-        button.addEventListener('click', function() {
+    (function (button) { // 使用立即执行函数表达式(IIFE)来捕获循环中的当前按钮
+        button.addEventListener('click', function () {
             // 移除所有按钮的激活状态
             for (var j = 0; j < pageButtons.length; j++) {
                 pageButtons[j].classList.remove('active');
@@ -44,7 +44,7 @@ for (var i = 0; i < pageButtons.length; i++) {
         });
     })(pageButtons[i]); // 立即执行函数，传入当前按钮
 }
-document.getElementById('send-button').addEventListener('click', function() {
+document.getElementById('send-button').addEventListener('click', function () {
     var messageInput = document.getElementById('message-input');
     var messageText = messageInput.value.trim();
     // 以下代码保持注释状态，因为不清楚是否需要启用
@@ -133,7 +133,7 @@ function send_message(receivedMessageTextContainer, messageText) {
     var fullMessage = "";
     var buffer = "";
     var chatMessages = document.querySelector(".chat-messages");
-    var line='';
+    var line = '';
     // 监听进度事件，实现流式输出
     xhr.onprogress = function (event) {
         if (event.lengthComputable) {
@@ -277,8 +277,8 @@ function send_message(receivedMessageTextContainer, messageText) {
 
 function fetchModels() {
     var xhr = new XMLHttpRequest();
-    xhr.open('GET', 'http://192.168.193.137:11434/api/tags', true);
-    xhr.onreadystatechange = function() {
+    xhr.open('GET', 'http://192.168.193.215:11434/api/tags', true);
+    xhr.onreadystatechange = function () {
         if (xhr.readyState === 4) {
             if (xhr.status === 200) {
                 try {
@@ -308,6 +308,6 @@ function fetchModels() {
 }
 
 window.addEventListener('load', fetchModels);
-document.getElementById('tool-button').addEventListener('click', function() {
+document.getElementById('tool-button').addEventListener('click', function () {
     window.location.href = '/doc';
 });

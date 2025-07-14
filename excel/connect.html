@@ -256,6 +256,7 @@
                     return value;
                 });
                 // console.log(shape.id, shape.type, shape.textFrame.textRange.text,shape.textFrame.toJSON());
+
             } else if (shape.type == PowerPoint.ShapeType.group) {
                 // continue;
                 // console.log("ingroup");
@@ -322,7 +323,7 @@
                 insertShape(shapes[i]['data'], body);
             } else if (shapes[i]['type'] == 'table') {
                 const table = body.insertTable(shapes[i]['data'].length, shapes[i]['data'][0].length, "End", shapes[i]['data']);
-                const mergedAreas = shapes[i]['merge'].reverse();;
+                const mergedAreas = shapes[i]['merge'].reverse();//先反转再遍历
                 mergedAreas.map(item => {
                     // console.log(item[0], item[1], item[2] + item[0] - 1, item[3] + item[1] - 1);
                     table.mergeCells(item[0], item[1], item[2] + item[0] - 1, item[3] + item[1] - 1);

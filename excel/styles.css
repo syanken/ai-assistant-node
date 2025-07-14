@@ -78,13 +78,15 @@
 	padding: 10px;
 	border-top: 1px solid #ddd;
 }
+
 .flex-spacer {
-    flex-grow: 1;
-        justify-content: center;
-    align-items: center;
-    text-align: center;
-    display: flex;
+	flex-grow: 1;
+	justify-content: center;
+	align-items: center;
+	text-align: center;
+	display: flex;
 }
+
 #ip-address-input {
 	flex: 1;
 	padding: 10px;
@@ -108,6 +110,7 @@
 	border-radius: 4px;
 	cursor: pointer;
 }
+
 #tool-button {
 	padding: 10px 20px;
 	margin-left: 10px;
@@ -138,7 +141,7 @@
 	border-radius: 4px;
 	overflow: auto;
 	border: 1px solid #dfe3e8;
-	
+
 }
 
 .code-block>div {
@@ -233,4 +236,80 @@
 	border: 1px solid #ccc;
 	flex: 1;
 	box-sizing: border-box;
+}
+
+
+
+
+
+/* extract_page */
+
+
+#extract_page {
+	display: none;
+}
+
+h1 {
+	color: #333;
+	margin-bottom: 1.5rem;
+	font-size: 1.5rem;
+	text-align: center;
+}
+
+#zipFileInput {
+	padding: 10px 15px;
+	border: 2px solid #007BFF;
+	border-radius: 6px;
+	background-color: white;
+	font-size: 14px;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	width: 90%;
+	max-width: 300px;
+	text-align: center;
+}
+
+#zipFileInput:hover {
+	background-color: #007BFF;
+	color: white;
+}
+
+#resultTextarea {
+	width: 90%;
+	max-width: 300px;
+	height: 300px;
+	margin-top: 1.5rem;
+	padding: 10px;
+	border: 2px solid #ddd;
+	border-radius: 6px;
+	font-size: 14px;
+	line-height: 1.6;
+	resize: vertical;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+	transition: border-color 0.3s ease;
+}
+
+#resultTextarea:focus {
+	outline: none;
+	border-color: #007BFF;
+}
+
+@media (max-width: 320px) {
+	body {
+		padding: 0.5rem;
+	}
+
+	h1 {
+		font-size: 1.2rem;
+	}
+
+	#zipFileInput {
+		padding: 8px 12px;
+		font-size: 12px;
+	}
+
+	#resultTextarea {
+		font-size: 12px;
+		padding: 8px;
+	}
 }

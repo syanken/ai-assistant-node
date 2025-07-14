@@ -2,7 +2,9 @@
 <!--[if lt IE 7]> <html lang="zh-CN" class="ie6"> <![endif]-->
 <!--[if IE 7]>    <html lang="zh-CN" class="ie7"> <![endif]-->
 <!--[if IE 8]>    <html lang="zh-CN" class="ie8"> <![endif]-->
-<!--[if gt IE 8]><!--> <html lang="zh-CN"> <!--<![endif]-->
+<!--[if gt IE 8]><!-->
+<html lang="zh-CN"> <!--<![endif]-->
+
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge"> <!-- 强制IE使用最新的渲染引擎 -->
@@ -13,8 +15,9 @@
       <script src="https://cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv.min.js"></script>
     <![endif]-->
 </head>
+
 <body>
-<div id="myModal" class="modal">
+    <div id="myModal" class="modal">
         <div class="modal-content">
             <span id="closeModal" class="close">&times;</span>
             <!-- 页面切换按钮 -->
@@ -25,27 +28,28 @@
             <!-- 页面 1 -->
             <div class="modal-page" id="page1">
                 <label for="local_path">本地接口路径</label>
-                <input id="local_path" value="http://192.168.193.137:11434/api/chat">
+                <input id="local_path" value="http://192.168.193.215:11434/api/chat">
                 <label for="llm-model-list">模型选择</label>
                 <select id="llm-model-list">
                 </select>
             </div>
             <div class="modal-page" id="page2" style="display: none;">
                 <label for="llm_path">大模型接口路径</label>
-<select id="llm_path">
-                    <option "llm_path" value="https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions">路径1</option>
+                <select id="llm_path">
+                    <option "llm_path" value="https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions">路径1
+                    </option>
                 </select>
                 <label for="api_key">api_key</label>
-<select id="api_key">
+                <select id="api_key">
                     <option value="">key</option>
                 </select>
                 <label for="llm-model-input">模型选择</label>
-<select id="llm-model-input" >
+                <select id="llm-model-input">
                     <option value="llama3.3-70b-instruct">模型1</option>
                     <option value="llama3-8b-instruct">模型2</option>
                     <option value="llama3.1-70b-instruct">模型3</option>
                     <option value="llama3.1-405b-instruct">模型4</option>
-  </select>
+                </select>
             </div>
         </div>
     </div>
@@ -66,5 +70,7 @@
         </div>
     </div>
 
-    <script src="ie-script.js"></script></body>
+    <script src="ie-script.js"></script>
+</body>
+
 </html>

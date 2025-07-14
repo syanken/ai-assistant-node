@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
@@ -8,187 +9,202 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <style>
         /* 基础样式 */
-body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f4f4f9;
-    margin: 0;
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 100vh;
-}
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
 
-h1 {
-    color: #333;
-    margin-bottom: 1.5rem;
-    font-size: 1.5rem;
-    text-align: center;
-}
+        h1 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            text-align: center;
+        }
 
-#zipFileInput {
-    padding: 10px 15px;
-    border: 2px solid #007BFF;
-    border-radius: 6px;
-    background-color: white;
-    font-size: 14px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    width: 90%;
-    max-width: 300px;
-    text-align: center;
-}
+        #zipFileInput {
+            padding: 10px 15px;
+            border: 2px solid #007BFF;
+            border-radius: 6px;
+            background-color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 90%;
+            max-width: 300px;
+            text-align: center;
+        }
 
-#zipFileInput:hover {
-    background-color: #007BFF;
-    color: white;
-}
+        #zipFileInput:hover {
+            background-color: #007BFF;
+            color: white;
+        }
 
-#resultTextarea {
-    width: 90%;
-    max-width: 300px;
-    height: 300px;
-    margin-top: 1.5rem;
-    padding: 10px;
-    border: 2px solid #ddd;
-    border-radius: 6px;
-    font-size: 14px;
-    line-height: 1.6;
-    resize: vertical;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    transition: border-color 0.3s ease;
-}
+        #resultTextarea {
+            width: 90%;
+            max-width: 300px;
+            height: 300px;
+            margin-top: 1.5rem;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: border-color 0.3s ease;
+        }
 
-#resultTextarea:focus {
-    outline: none;
-    border-color: #007BFF;
-}
+        #resultTextarea:focus {
+            outline: none;
+            border-color: #007BFF;
+        }
 
-/* 小屏幕设备优化 */
-@media (max-width: 320px) {
-    body {
-        padding: 0.5rem;
-    }
+        @media (max-width: 320px) {
+            body {
+                padding: 0.5rem;
+            }
 
-    h1 {
-        font-size: 1.2rem;
-    }
+            h1 {
+                font-size: 1.2rem;
+            }
 
-    #zipFileInput {
-        padding: 8px 12px;
-        font-size: 12px;
-    }
+            #zipFileInput {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
 
-    #resultTextarea {
-        font-size: 12px;
-        padding: 8px;
-    }
-}
-    </style>
-</head>
-<body>
-<button onclick="window.history.back();">←</button>
-<h1>AI PPT 内容提取工具</h1>
-<input accept=".ppt,.pptx" id="zipFileInput" type="file">
-<!-- 添加可编辑的 textarea 元素 -->
-<textarea id="resultTextarea" placeholder="提取的内容将显示在这里..."></textarea>
-<script>
-    const zipFileInput = document.getElementById('zipFileInput');
-    const resultTextarea = document.getElementById('resultTextarea');
-    let ooxmlArray = [];
-    zipFileInput.addEventListener('change', async function(event) {
-        const file = event.target.files[0];
-        if (file) {
-            try {
-                const formData = new FormData();
-                formData.append('file', file);
-
-                const response = await fetch('/testapi/upload', {
-                    method: 'POST',
-                    body: formData
-                });
-
-                if (!response.ok) {
-                    throw new Error('请求失败');
-                }
-
-                const responseData = await response.json();
-                // 获取 content 字段内容
-                const content = responseData.content;
-                // 使用正则表达式按 </w:p> 分割，同时保留 </w:p>
-                ooxmlArray = content.match(/.*?<\/w:p>/gs) || [];
-
-                resultTextarea.value = `转换完成`;
-
-            } catch (error) {
-                console.log(resultTextarea.value);
-                console.error('上传文件时出错:', error);
-                resultTextarea.value = `上传文件时出错`;
+            #resultTextarea {
+                font-size: 12px;
+                padding: 8px;
             }
         }
-    });
+    </style>
+</head>
 
-    function addCodeToWord(formula) {
-        const htmlContent = formula.replace(/\n/g, '<br>');
-        return Word.run(function(context) {
-            var selectedRange = context.document.getSelection();
-            selectedRange.insertHtml(htmlContent, Word.InsertLocation.end);
-            return context.sync();
-        });
-    }
+<body>
+    <button onclick="window.history.back();">←</button>
+    <h1>AI PPT 内容提取工具</h1>
+    <input accept=".ppt,.pptx" id="zipFileInput" type="file">
+    <!-- 添加可编辑的 textarea 元素 -->
+    <textarea id="resultTextarea" placeholder="提取的内容将显示在这里..."></textarea>
+    <script>
+        const zipFileInput = document.getElementById('zipFileInput');
+        const resultTextarea = document.getElementById('resultTextarea');
+        let ooxmlArray = [];
+        var textbody = '';
+        zipFileInput.addEventListener('change', async function (event) {
+            const file = event.target.files[0];
+            if (file) {
+                try {
+                    const formData = new FormData();
+                    formData.append('file', file);
 
-    function addOoxmlToWord(formula) {
-        return Word.run(function(context) {
-            var body = context.document.body;
-            body.insertOoxml(formula, Word.InsertLocation.end);
-            return context.sync();
-        });
-    }
-    const addBtn = document.createElement("button");
-    addBtn.textContent = "+";
-    addBtn.addEventListener("click", async function() {
-        addBtn.disabled = true;
-        try {
-            if (Office.context && Office.context.host) {
-                if (Office.context.host === Office.HostType.Word) {
-                for (let i = 0; i < ooxmlArray.length; i++) {
+                    const response = await fetch('/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
 
-                    let resultOoxml =`<pkg:package
-        xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">
-        <pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml" pkg:padding="512">
-            <pkg:xmlData>
-                <Relationships
-                    xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-                    <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
-                </Relationships>
-            </pkg:xmlData>
-        </pkg:part>
-        <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml">
-            <pkg:xmlData>
-                <w:document
-                    xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" >
-                    <w:body>${ooxmlArray[i]}</w:body>
-                </w:document>
-            </pkg:xmlData>
-        </pkg:part>
-    </pkg:package>`;
-    resultTextarea.value = resultOoxml;
-                    await addOoxmlToWord(resultOoxml);
-                }resultTextarea.value='插入完成';} else if (Office.context.host === Office.HostType.Excel) {
-                    await addCodeToExcel(resultTextarea.value);
+                    if (!response.ok) {
+                        throw new Error('请求失败');
+                    }
+
+                    const responseData = await response.json();
+                    // 获取 content 字段内容
+                    const content = responseData.content;
+                    console.log(content);
+                    textbody = content;
+                    // 使用正则表达式按 </w:p> 分割，同时保留 </w:p>
+                    // ooxmlArray = content.match(/.*?<\/w:p>/gs) || [];
+
+                    resultTextarea.value = `转换完成`;
+
+                } catch (error) {
+                    console.log(resultTextarea.value);
+                    console.error('上传文件时出错:', error);
+                    resultTextarea.value = `上传文件时出错`;
                 }
             }
-        } catch (error) {
-            console.error('插入内容时出错:', error);
-            console.log(resultTextarea.value);
-            resultTextarea.value = `插入内容时出错: ${error.message}`;
-        }finally {
+        });
+
+        function addCodeToWord(formula) {
+            const htmlContent = formula.replace(/\n/g, '<br>');
+            return Word.run(function (context) {
+                var selectedRange = context.document.getSelection();
+                selectedRange.insertHtml(htmlContent, Word.InsertLocation.end);
+                return context.sync();
+            });
+        }
+
+        function addOoxmlToWord(formula) {
+            return Word.run(function (context) {
+                var body = context.document.body;
+                body.insertOoxml(formula, Word.InsertLocation.end);
+                return context.sync();
+            });
+        }
+
+        function addtexttoword(text) {
+            return Word.run(function (context) {
+                var body = context.document.body;
+                body.insertText(text, Word.InsertLocation.end);
+                return context.sync();
+            });
+        }
+        const addBtn = document.createElement("button");
+        addBtn.textContent = "+";
+        addBtn.addEventListener("click", async function () {
+            addBtn.disabled = true;
+            try {
+                if (Office.context && Office.context.host) {
+                    if (Office.context.host === Office.HostType.Word) {
+                        //             for (let i = 0; i < ooxmlArray.length; i++) {
+
+                        //                 let resultOoxml =`<pkg:package
+                        //     xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">
+                        //     <pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml" pkg:padding="512">
+                        //         <pkg:xmlData>
+                        //             <Relationships
+                        //                 xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+                        //                 <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+                        //             </Relationships>
+                        //         </pkg:xmlData>
+                        //     </pkg:part>
+                        //     <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml">
+                        //         <pkg:xmlData>
+                        //             <w:document
+                        //                 xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" >
+                        //                 <w:body>${ooxmlArray[i]}</w:body>
+                        //             </w:document>
+                        //         </pkg:xmlData>
+                        //     </pkg:part>
+                        // </pkg:package>`;
+                        // resultTextarea.value = resultOoxml;
+                        //                 await addOoxmlToWord(resultOoxml);
+                        //             }
+                        await addtexttoword(textbody);
+                        resultTextarea.value = '插入完成';
+                    } else if (Office.context.host === Office.HostType.Excel) {
+                        await addCodeToExcel(resultTextarea.value);
+                    }
+                }
+            } catch (error) {
+                console.error('插入内容时出错:', error);
+                console.log(resultTextarea.value);
+                resultTextarea.value = `插入内容时出错: ${error.message}`;
+            } finally {
 
 
                 addBtn.disabled = false;
-        }
-    });
-    document.body.appendChild(addBtn);
-</script>
+            }
+        });
+        document.body.appendChild(addBtn);
+    </script>
 </body>
+
 </html>

@@ -89,7 +89,8 @@ app.post('/upload', upload.single('file'), async (req, res) => {
 
 		const fileBuffer = req.file.buffer;
 		const zip = await JSZip.loadAsync(fileBuffer);
-		const allParagraphs = [];
+		// const allParagraphs = [];
+		var alltext = '';
 		const xmlFilePromises = [];
 
 		// 筛选出 ppt/slides/ 目录下的 XML 文件
@@ -137,7 +138,8 @@ app.post('/upload', upload.single('file'), async (req, res) => {
 
 					// 如果有内容才加入结果数组
 					if (currentText.trim()) {
-						allParagraphs.push(currentText.trim());
+						// allParagraphs.push(currentText.trim());
+						alltext += currentText.trim();
 					}
 				}
 
@@ -152,7 +154,8 @@ app.post('/upload', upload.single('file'), async (req, res) => {
 		await Promise.all(xmlFilePromises);
 
 		res.json({
-			content: allParagraphs
+			// content: allParagraphs
+			content: alltext
 		});
 	} catch (error) {
 		console.error('处理文件时出错:', error);
@@ -322,11 +325,12 @@ app.post('/testapi/upload', upload.single('file'), async (req, res) => {
 	}
 })
 
+
 app.get('/connect', (req, res) => {
 	res.sendFile(path.join(__dirname, 'excel', 'connect.html'));
 
 });
-app.use(express.json({limit:'1mb'}));
+app.use(express.json({ limit: '1mb' }));
 var data_list = {};
 app.post('/ppt', (req, res) => {
 	const receivedString = req.body;
