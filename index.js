@@ -191,19 +191,6 @@ app.get('/word', (req, res) => {
 
 app.post('/api/save-config', async (req, res) => {
 	console.log(req.body);
-	// const { llm_path, api_key, llm_model_input } = req.body;
-	// try {
-	//     // 保存配置到数据库
-	//     await ConfigModel.create({
-	//         llm_path,
-	//         api_key,
-	//         llm_model_input
-	//     });
-	//     res.status(200).json({ message: '配置保存成功' });
-	// } catch (error) {
-	//     console.error('保存配置失败:', error);
-	//     res.status(500).json({ message: '保存配置失败' });
-	// }
 });
 // 设置静态资源目录
 app.use(express.static(path.join(__dirname, 'excel')));
