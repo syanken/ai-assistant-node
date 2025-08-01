@@ -188,6 +188,60 @@ app.get('/word', (req, res) => {
 		});
 	}
 });
+app.post('/api/chat', async (req, res) => {
+	try {
+		const llm_path=req.body.llm_path;
+		const api_key=req.body.api_key;
+		const llm_model=req.body.llm_model;
+		const decoder = new TextDecoder();
+		const messageHistory=req.body.history;
+		const response = await fetch(llm_path, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				Authorization: `Bearer ${api_key}`,
+			},
+			body: JSON.stringify({
+				model: llm_model,
+				stream: true,
+				messages: messageHistory,
+			}),
+		});
+		if (response.ok) {
+			const reader = response.body.getReader();
+			while (true) {
+				const {
+					done,
+					value
+				} = await reader.read();
+				if (done) {res.end(); break;}
+				let chunk = decoder.decode(value, {
+					stream: true,
+				});
+				if (chunk.includes("data: ")) {
+					chunk = chunk.replace(/.*data: /s, "");
+				}
+				try {
+					const jsonResponse = JSON.parse(chunk.trim());
+					let contents = "";
+					if (jsonResponse.choices) {
+						contents = jsonResponse.choices[0].delta.content;
+					} else {
+						contents = jsonResponse.message.content;
+					}
+					if (contents) {
+						console.log(contents);
+						res.write(`${JSON.stringify({ content: contents })}`);
+					}
+				} catch (e) { }
+			}
+		} else {
+			console.error("Error:", response.statusText);			
+		}
+	} catch (error) {
+		console.error("Request failed", error);
+	}
+});
 
 app.post('/api/save-config', async (req, res) => {
 	console.log(req.body);
