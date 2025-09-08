@@ -230,7 +230,6 @@ app.post('/api/chat', async (req, res) => {
 						contents = jsonResponse.message.content;
 					}
 					if (contents) {
-						console.log(contents);
 						res.write(`${JSON.stringify({ content: contents })}`);
 					}
 				} catch (e) { }
