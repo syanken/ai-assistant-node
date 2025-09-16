@@ -30,6 +30,7 @@ body{
 	flex: 1;
 	padding: 10px;
 	overflow-y: auto;
+	border-top: 1px solid #ddd;
 	border-bottom: 1px solid #ddd;
 }
 
@@ -77,8 +78,6 @@ body{
 .chat-input {
 	display: flex;
 	padding: 10px;
-	border-top: 1px solid #ddd;
-	border-bottom: 1px solid #ddd;
 }
 
 .flex-spacer {
