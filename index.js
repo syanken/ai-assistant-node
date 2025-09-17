@@ -1,19 +1,17 @@
 const express = require('express');
 const path = require('path');
-const app = express();
-const port = 3000;
 const multer = require('multer');
 const JSZip = require('jszip');
-const upload = multer({ storage: multer.memoryStorage() });
 const { DOMParser } = require('xmldom');
 const fs = require('fs');
 const sqlite3 = require('sqlite3');
 
-function isInternetExplorer(req) {
-	const userAgent = req.headers['user-agent'];
-	return /MSIE|Trident/.test(userAgent);
-}
+const app = express();
+const port = 3000;
+const upload = multer({ storage: multer.memoryStorage() });
 const logFilePath = path.join(__dirname, 'connection_log.txt');
+
+app.use(express.json({ limit: '1mb' }));
 
 app.use((req, res, next) => {
 	// 获取客户端 IP 地址
@@ -33,16 +31,14 @@ app.use((req, res, next) => {
 	next();
 });
 app.use((req, res, next) => {
-	if (isInternetExplorer(req)) {
-		// 如果是IE浏览器，则返回适合IE的页面
-		req.isIE = true;
-	} else {
-		// 否则认为是现代浏览器
-		req.isIE = false;
-	}
+	req.isIE = /MSIE|Trident/.test(req.headers['user-agent']);
 	next();
 });
-
+// 设置静态资源目录
+app.use(express.static(path.join(__dirname, 'build')));
+app.use(express.static(path.join(__dirname, 'excel')));
+app.use(express.static(path.join(__dirname, 'ie-pages')));
+app.use('/Scripts', express.static(path.join(__dirname, 'Scripts')));
 app.get('/', (req, res) => {
 	if (req.isIE) {
 		res.sendFile(path.join(__dirname, 'ie-pages', 'index.html'));
@@ -162,14 +158,13 @@ app.post('/api/upload', upload.single('file'), async (req, res) => {
 app.get('/connect', (req, res) => {
 	res.sendFile(path.join(__dirname, 'excel', 'connect.html'));
 });
-app.use(express.json({ limit: '1mb' }));
-var data_list = {};
+var dataList = {};
 app.post('/ppt', (req, res) => {
 	const receivedString = req.body;
 	if (receivedString.code) {
-		data_list[receivedString.code] = receivedString.data;
+		dataList[receivedString.code] = receivedString.data;
 	}
-	console.log(data_list);
+	console.log(dataList);
 	res.status(200).json({
 		status: 'success',
 	});
@@ -177,12 +172,12 @@ app.post('/ppt', (req, res) => {
 
 app.get('/word', (req, res) => {
 	const code = req.query.code;
-	if (data_list[code]) {
+	if (dataList[code]) {
 		res.status(200).json({
 			status: 'success',
-			data: data_list[code]
+			data: dataList[code]
 		});
-		console.log(data_list);
+		console.log(dataList);
 	} else {
 		res.status(404).json({
 			status: 'failed',
@@ -251,15 +246,15 @@ app.post('/api/chat', async (req, res) => {
 					if (contents) {
 						res.write(JSON.stringify({ code: 1, content: contents }));
 					}
-				} catch (e) { console.warn('JSON解析错误:', e.message);}
+				} catch (e) { console.warn('JSON解析错误:', e.message); }
 			}
 		} else {
 			console.error("Error:", response.statusText);
-			return res.json({code:0,error:'api_key 或 模型选择错误'})
+			return res.json({ code: 0, error: 'api_key 或 模型选择错误' })
 		}
 	} catch (error) {
 		console.error("Request failed", error);
-		res.write(JSON.stringify({ code: 0, error: '服务器内部错误' }));
+		return res.json({ code: 0, error: '服务器内部错误' });
 	}
 });
 
@@ -269,15 +264,9 @@ app.post('/api/save-config', async (req, res) => {
 let n = Math.random();
 setInterval(() => { n = Math.random(); }, 1000);
 
-// 设置静态资源目录
-app.use(express.static(path.join(__dirname, 'build')));
-app.use(express.static(path.join(__dirname, 'excel')));
-app.use(express.static(path.join(__dirname, 'ie-pages')));
-app.use('/Scripts', express.static(path.join(__dirname, 'Scripts')));
 app.use((req, res) => {
 	res.status(404).send('对不起，找不到您请求的页面');
 });
-
 
 app.listen(port, () => {
 	console.log(`服务器运行在 http://localhost:${port}`);
